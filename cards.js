@@ -325,6 +325,173 @@ const IDIOMS = `
 79G|back and forth|From one place or side to the other, many times|We emailed {back and forth} all week to find a date.
 80G|come into play|Start to have an effect|If we go in winter, the weather {comes into play}.
 `;
+// WORDS: theme | level | word | meaning | example. Levels: CEFR-J Wordlist 1.5 (Yukio Tono, TUFS); C1 from the Octanove profile.
+// A dash means the word is on neither list. All were checked for how common they are with the wordfreq data.
+const WORDS = `
+K|B2|lid|The top cover of a pot, jar or box|I can't get the {lid} off this jar.
+H|B2|leak|Let water or gas escape through a small hole|The kitchen tap is {leaking} again.
+B|-|itchy|Making you want to scratch your skin|These mosquito bites are so {itchy}.
+W|C1|chilly|Cold enough to be a bit uncomfortable|It gets {chilly} here once the sun goes down.
+P|B1|stubborn|Refusing to change your mind|He's too {stubborn} to ask for directions.
+O|-|errand|A short trip to do a small job, like posting a letter|I've got a few {errands} to run before lunch.
+D|B1|grab|Take something quickly|Hang on, I'll just {grab} my jacket.
+T|B2|torch|A small light you carry in your hand|Bring a {torch}. There are no lights on the track.
+K|B2|chop|Cut food into pieces|Can you {chop} the onions while I make the sauce?
+H|B2|stain|A dirty mark that is hard to remove|There's a coffee {stain} on my shirt.
+B|B2|bruise|A dark mark on the skin after you hit something|I walked into the table and got a huge {bruise}.
+W|-|drizzle|Rain very lightly|It's only {drizzling}. We don't need an umbrella.
+P|-|grumpy|In a bad mood and easily annoyed|I'm always {grumpy} before breakfast.
+O|-|detour|A longer way, taken to avoid something|The road was closed, so we had to take a {detour}.
+D|B2|squeeze|Press something firmly from both sides|{Squeeze} some lemon over the fish.
+T|B2|zip|The thing that opens and closes a jacket or bag|The {zip} on my bag is broken.
+K|-|leftovers|Food that was not eaten at a meal|Let's have last night's {leftovers} for lunch.
+H|B2|wipe|Clean a surface with a cloth|Could you {wipe} the table, please?
+B|B2|stiff|Hard to move, often after exercise or sleeping badly|My neck's really {stiff} this morning.
+W|-|slippery|Smooth or wet, so it is easy to fall|Careful, the steps are {slippery}.
+P|B2|clumsy|Often dropping things or falling over|I'm so {clumsy}. That's the second glass this week.
+O|B2|commute|Travel to work and home again|I {commute} by bus most days.
+D|B2|lean|Rest your body or an object against something|Don't {lean} on that wall. The paint's still wet.
+T|C1|strap|A long thin band that holds or carries something|The {strap} on my backpack snapped.
+K|-|stale|No longer fresh (bread or biscuits)|This bread's gone {stale}. Let's make toast.
+H|B2|laundry|Clothes that need washing, or have just been washed|I do my {laundry} on Sundays.
+B|C1|numb|Unable to feel anything in part of the body|My fingers went {numb} from the cold.
+W|B1|humid|Hot and wet, so the air feels sticky|Auckland gets really {humid} in February.
+P|-|considerate|Always thinking about what other people need|Thanks for keeping the noise down. That's very {considerate}.
+O|B2|packed|Completely full of people|The beach was {packed} on Saturday.
+D|B2|shrug|Lift your shoulders to show you do not know or care|I asked him why, and he just {shrugged}.
+T|-|glue|Something sticky that joins things together|A bit of {glue} should fix that cup.
+K|B1|stir|Move a spoon around in food or a drink|Keep {stirring} or it'll burn.
+H|B2|mould|A soft growth that appears on wet walls or old food|There's {mould} on the bathroom ceiling.
+B|C1|blister|A painful bubble on the skin, often from new shoes|My new boots gave me a {blister}.
+W|-|puddle|A small pool of rainwater on the ground|I stepped in a {puddle} and got my socks wet.
+P|B2|relieved|Happy because something bad did not happen|I was so {relieved} when I found my passport.
+O|B2|trolley|The thing on wheels you push around a supermarket|Can you get a {trolley}? We need a lot today.
+D|B1|glance|Look at something for a moment|I only {glanced} at the email, so I missed the date.
+T|B1|sponge|A soft thing you use to wash dishes|We need a new {sponge} for the dishes.
+K|B2|soak|Leave something in water for a long time|{Soak} the beans overnight.
+H|-|drip|Fall in small drops|The tap was {dripping} all night.
+B|B2|yawn|Open your mouth wide because you are tired|Sorry, I keep {yawning}. I didn't sleep well.
+W|B1|steep|Going up or down sharply|The last part of the walk is really {steep}.
+P|-|outgoing|Friendly and happy to meet new people|My sister's very {outgoing}. She talks to everyone.
+O|B1|refund|Money you get back when you return something|It didn't fit, so I asked for a {refund}.
+D|-|peek|Look quickly, often secretly|No {peeking}! It's a surprise.
+T|-|buckle|The metal part that closes a belt|The {buckle} on my belt is broken.
+K|-|bland|With very little taste|The soup's a bit {bland}. It needs salt.
+H|B2|sweep|Clean the floor with a brush|I'll {sweep} the floor if you do the dishes.
+B|B1|sore|Painful when you touch or use it|My legs are {sore} from yesterday's run.
+W|B2|muddy|Covered in wet earth|Take your shoes off. They're all {muddy}.
+P|B1|awkward|Making you feel uncomfortable and unsure what to do|There was an {awkward} silence after his joke.
+O|-|shortcut|A quicker way to get somewhere|There's a {shortcut} through the park.
+D|B2|rip|Tear something by accident|I {ripped} my jeans climbing over the fence.
+T|-|shoelace|A thin cord you tie on your footwear|Your {shoelace} is undone.
+K|B2|drain|Let the water run off food|{Drain} the pasta and add the sauce.
+H|B1|damp|Slightly wet in an unpleasant way|My towel's still {damp} from this morning.
+B|B1|swollen|Bigger than normal because of an injury|My ankle's all {swollen}.
+W|B1|shallow|Not deep|The kids can swim here. It's quite {shallow}.
+P|B2|moody|Often changing from happy to angry or sad|He gets {moody} when he's tired.
+O|-|footpath|The part of the street where people walk|Don't park on the {footpath}.
+D|-|chuck|Throw something in a relaxed way (informal)|Just {chuck} it in the bin.
+T|B1|jumper|A warm piece of clothing you pull over your head|Bring a {jumper}. It'll be cold later.
+K|-|greasy|Covered in too much oil or fat|The chips were a bit {greasy}.
+H|C1|clutter|Too many things lying around|I need to get rid of all this {clutter}.
+B|B2|rash|A lot of small red spots on the skin|That sunscreen gave me a {rash}.
+W|-|sunburn|Red, painful skin from too much sun|I got terrible {sunburn} on my shoulders.
+P|B2|thoughtful|Kind, and thinking about how others feel|She remembered my birthday. That was so {thoughtful}.
+O|-|dent|A place where metal has been pushed in|Someone left a {dent} in my car door.
+D|B1|wrap|Cover something with paper or cloth|I still have to {wrap} the presents.
+T|-|hanger|You put a shirt on this in the wardrobe|Are there any spare {hangers} in the wardrobe?
+K|C1|crumb|A tiny piece of bread or cake|You've got {crumbs} all over your shirt.
+H|B2|cosy|Warm and comfortable|It's a tiny place, but it's really {cosy}.
+B|-|sprain|Hurt a joint by twisting it suddenly|I {sprained} my ankle playing netball.
+W|B1|mild|Not too hot and not too cold|It's been a very {mild} winter.
+P|-|overwhelmed|Having so much to deal with that you cannot cope|I felt a bit {overwhelmed} in my first week.
+O|-|voucher|A piece of paper or a code you use instead of money|They gave me a {voucher} for my birthday.
+D|B2|crawl|Move on your hands and knees|The baby's just started {crawling}.
+K|-|crunchy|Making a noise when you bite it|I like my apples really {crunchy}.
+H|-|scrub|Rub something hard to clean it|I had to {scrub} the pan for ages.
+B|B1|shiver|Shake a little because you are cold|You're {shivering}! Come inside.
+W|-|overcast|With a sky full of grey clouds|It was {overcast} all day, but it didn't rain.
+P|B2|sensible|Practical and able to make good decisions|Wear {sensible} shoes. It's a long walk.
+O|B1|queue|A line of people waiting|There was a huge {queue} at the bank.
+D|C1|swap|Give something and get another thing in return|Do you want to {swap} seats?
+K|-|sip|Drink a very small amount at a time|{Sip} it slowly. It's really hot.
+H|-|socket|The place in the wall where you plug things in|Is there a {socket} near the bed? I need to charge my phone.
+B|-|frown|Pull your eyebrows together because you are worried or confused|Why are you {frowning}? Is something wrong?
+W|-|gust|A sudden strong movement of wind|A {gust} of wind blew my hat off.
+P|B2|bossy|Always telling other people what to do|My older sister was so {bossy} when we were kids.
+O|B2|bargain|Something you bought for a very good price|These shoes were only ten dollars. What a {bargain}!
+D|B2|nod|Move your head up and down to say yes|She {nodded}, but I don't think she understood.
+K|-|simmer|Cook gently, just below boiling|Let it {simmer} for twenty minutes.
+H|C1|spacious|With a lot of room inside|The lounge is really {spacious}.
+B|-|cramp|A sudden strong pain in a muscle|I got a {cramp} in my leg while I was swimming.
+P|-|nosy|Too interested in other people's private lives|I don't want to be {nosy}, but are you two okay?
+O|B1|parcel|Something wrapped and sent by post|A {parcel} came for you this morning.
+D|B1|nap|A short sleep during the day|I'm going to have a quick {nap}.
+K|-|soggy|Unpleasantly wet and soft|The salad went {soggy} in the fridge.
+H|C1|appliance|A machine used at home, like a toaster or fridge|All the kitchen {appliances} are new.
+B|B1|faint|Suddenly become unconscious for a short time|It was so hot that I nearly {fainted}.
+P|B2|picky|Difficult to please, especially about food|He's a {picky} eater. He won't touch vegetables.
+D|B1|stumble|Nearly fall while you are walking|I {stumbled} on the step and dropped my coffee.
+K|-|grate|Rub food into very small pieces, as you do with cheese|{Grate} some cheese over the top.
+H|B2|rug|A small carpet that covers part of the floor|I bought a {rug} for the living room.
+B|B2|sneeze|What you do when dust gets in your nose|Cats make me {sneeze}.
+P|B2|cheeky|A little rude, but in a funny way|That was a {cheeky} thing to say to your boss!
+D|B2|whisper|Speak very quietly|Why are you {whispering}? Nobody can hear us.
+K|B1|ripe|Ready to eat (fruit)|These avocados aren't {ripe} yet.
+H|-|flush|Make water clean the toilet|The toilet won't {flush} properly.
+B|C1|plaster|A small sticky cover for a cut|Have you got a {plaster}? I've cut my finger.
+P|-|gutted|Extremely disappointed (informal)|I was {gutted} when they cancelled the concert.
+D|B2|mumble|Speak quietly and not clearly|I can't hear you when you {mumble}.
+K|B2|tray|A flat thing you use to carry food and drinks|I'll put the cups on a {tray}.
+H|-|mop|Clean a hard floor with water|I've just {mopped} the floor, so don't walk on it.
+P|B2|witty|Clever and funny with words|His messages are always so {witty}.
+D|B2|kneel|Go down onto one or both legs, as if to pray|I had to {kneel} down to look under the bed.
+K|B2|tender|Soft and easy to cut (meat)|The lamb was so {tender} that it fell off the bone.
+P|-|homesick|Sad because you miss the place you come from|I got a bit {homesick} over the holidays.
+D|C1|daydream|Think about pleasant things instead of paying attention|Sorry, I was {daydreaming}. What did you say?
+K|-|savoury|Salty rather than sweet|I prefer {savoury} snacks to sweet ones.
+P|B2|stingy|Not willing to spend or share money|Don't be so {stingy}. Leave a tip!
+D|C1|fiddle|Keep touching or moving something with your fingers|Stop {fiddling} with your phone and listen.
+P|C1|talkative|Liking to speak a lot|He's shy at first, but he gets quite {talkative}.
+D|B1|giggle|Laugh quietly in a silly way|They couldn't stop {giggling} at the back of the room.
+B|B2|snore|Breathe loudly while you are asleep|My flatmate {snores} so loudly that I can hear it next door.
+P|-|fussy|Worrying too much about small details|I'm not {fussy}. Either one is fine.
+P|-|laid-back|Relaxed and not easily worried|My boss is pretty {laid-back} about working from home.
+`;
+// NZWORDS: common in New Zealand and often not known elsewhere.
+const NZWORDS = `
+dairy|A small local shop that sells milk, snacks and lollies|I'm going to the {dairy} for some milk.
+jandals|Simple rubber sandals for summer (flip-flops)|Just wear {jandals}. We're only going to the beach.
+heaps|A lot|Thanks {heaps} for your help!
+bach|A small holiday house (say it like "batch")|They've got a {bach} near Raglan.
+tramping|Hiking in the hills or bush|We're going {tramping} over the long weekend.
+yeah, nah|A soft way to say no|"Want to come out tonight?" "{Yeah, nah}, I'm pretty tired."
+whānau|Family, including the wider family (the wh sounds like f)|We spent Christmas with the {whānau}.
+chilly bin|A box that keeps food and drinks cold|Put the drinks in the {chilly bin}.
+kai|Food|There'll be {kai} after the meeting.
+bring a plate|Bring some food to share (not an empty plate)|It's a shared lunch, so please {bring a plate}.
+ute|A small truck with an open back|We borrowed a {ute} to move the couch.
+kūmara|Sweet potato|I roasted some {kūmara} with the chicken.
+bench|The flat surface in a kitchen where you prepare food|I left your keys on the kitchen {bench}.
+sweet as|Great, no problem|"I'll be five minutes late." "{Sweet as}."
+mahi|Work|Great {mahi}, everyone. We finished early.
+wop-wops|A place far from any town|They live out in the {wop-wops}.
+ka pai|Good; well done|You passed? {Ka pai}!
+`;
+// REGION: cards that are normal in New Zealand but not everywhere. Cards with no entry are general English.
+const ALL3 = 'Common in NZ, Australia and the UK.';
+const REGION = {
+  c1: ALL3 + ' Americans say "I don\'t feel like it".', c10: ALL3, c12: 'Mostly NZ and Australia. Say "swimsuit" in other countries.',
+  p4207: ALL3, p4523: ALL3, p5010: ALL3 + ' Americans say "get along".', p5479: ALL3 + ' Americans say "right away".', p3896: ALL3, p4639: ALL3 + ' Americans say "give it a try".',
+  i27G: ALL3 + ' Americans say "come to grips with".', i28M: ALL3, i33M: ALL3 + ' Americans say "take a crack at".', i36M: ALL3, v136: ALL3,
+  wtorch: ALL3 + ' Americans say "flashlight".', wzip: ALL3 + ' Americans say "zipper".', wtrolley: ALL3 + ' Americans say "shopping cart".', wfootpath: 'NZ and Australia. "Pavement" in the UK, "sidewalk" in the US.',
+  wjumper: ALL3 + ' Americans say "sweater".', wplaster: 'NZ and the UK. Americans say "Band-Aid".', wqueue: ALL3 + ' Americans say "line".', wgutted: ALL3, wchuck: ALL3, wcheeky: ALL3, wparcel: ALL3 + ' Americans say "package".',
+  wsocket: ALL3 + ' Americans say "outlet".'
+};
+const THEME = {K: 'kitchen', H: 'home', B: 'body and health', W: 'weather and outdoors', P: 'people and feelings', O: 'out and about', D: 'everyday actions', T: 'things'};
+const slug = w => w.normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase();
+const words = WORDS.trim().split('\n').map(l => { const [t, lv, p, m, e] = l.split('|'); return {id: 'w' + slug(p), k: 'w', t: THEME[t], lv: lv === '-' ? '' : lv, p, m, e}; });
+const nz = NZWORDS.trim().split('\n').map(l => { const [p, m, e] = l.split('|'); return {id: 'n' + slug(p), k: 'n', p, m, e}; });
 // Easier cards (about A2 to B1). They stay in the card list but are not taught unless the learner turns them on.
 const EASY = new Set(('p556 p674 p807 p879 p888 p934 p951 p1033 p1487 p1532 p1542 p1591 p1661 p1778 p1818 p1861 p1877 p1886 p1929 p1951 p1959 p2075 p2086 p2087 p2164 p2173 p2180 p2384 p2408 p2439 p2445 p2454 p2584 p2586 p2599 p2622 p2636 p2637 p2752 p2831 p2970 p2992 p3000 p3022 p3067 p3199 p3220 p3224 p3295 p3308 p3355 p3709 p3760 p3782 p3847 p3861 p3973 p4058 p4182 p4282 p4319 p4337 p4461 p4791 p5082 p5447 ' +
   'v1 v2 v6 v10 v16 v19 v29 v32 v49 v55 v56 v65 v68 v72 v75 v77 v80 v83 v86 v87 v89 v90 v100 v103 v121 v128 v131').split(' '));
@@ -332,4 +499,4 @@ const parse = (text, kind) => text.trim().split('\n').map(l => {
   const [r, p, m, e] = l.split('|');
   return {id: kind + r, k: kind, r: parseInt(r), s: r.slice(-1), p, m, e, easy: EASY.has(kind + r)};
 });
-const DECK = {c: parse(CHECK, 'c'), i: parse(IDIOMS, 'i'), p: parse(PHRASES, 'p'), v: parse(VERBS, 'v')};
+const DECK = {c: parse(CHECK, 'c'), i: parse(IDIOMS, 'i'), p: parse(PHRASES, 'p'), v: parse(VERBS, 'v'), w: words, n: nz};

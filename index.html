@@ -117,26 +117,30 @@ const set=()=>({...DEF,...docs.settings});
 const mine=()=>Object.entries(docs).filter(([i])=>i.startsWith('o-')).map(([i,o])=>{
   const at=(o.e||'').toLowerCase().indexOf((o.p||'').toLowerCase());
   return {id:i,k:'o',p:o.p,m:o.m,e:at<0?o.e||'':o.e.slice(0,at)+'{'+o.e.slice(at,at+o.p.length)+'}'+o.e.slice(at+o.p.length)}});
-const all=()=>[...mine(),...DECK.c,...DECK.i,...DECK.p,...DECK.v];
+const all=()=>[...mine(),...DECK.c,...DECK.i,...DECK.p,...DECK.v,...DECK.w,...DECK.n];
 const skip=c=>!!c.easy&&!st(c.id)&&set().lvl!=='all';
 const find=id=>all().find(c=>c.id===id);
 const st=id=>docs['c-'+id];
 const boxOf=id=>st(id)?.b||0;
 const log=()=>docs['d-'+day()]||{intro:0,ok:0,no:0};
 const bump=k=>{const l=log();save('d-'+day(),{...l,[k]:(l[k]||0)+1})};
+const weave=g=>{const o=[];for(let n=0;g.some(x=>n<x.length);n++)for(const x of g)if(x[n])o.push(x[n]);return o};
 function waiting(){
-  const d=set().deck,free=k=>DECK[k].filter(c=>!st(c.id)&&!skip(c)),out=[...mine().filter(c=>!st(c.id)),...free('c')];
-  const g=(d==='mix'?['i','p','v']:[d]).map(free);
-  for(let n=0;g.some(x=>n<x.length);n++)for(const x of g)if(x[n])out.push(x[n]);
-  return out;
+  const d=set().deck,free=k=>DECK[k].filter(c=>!st(c.id)&&!skip(c)),own=mine().filter(c=>!st(c.id));
+  const nz=free('n'),w=[];free('w').forEach((c,i)=>{w.push(c);if(i%4===3&&nz.length)w.push(nz.shift())});w.push(...nz);
+  const ph=[...free('c'),...weave([free('i'),free('p'),free('v')])];
+  return [...own,...(d==='mix'?weave([w,ph]):d==='words'?w:d==='phr'?ph:free(d))];
 }
 const dueNow=()=>{const t=day();return all().filter(c=>{const x=st(c.id);return x&&x.b<6&&x.due<=t})};
 const newLeft=()=>Math.max(0,Math.min(+set().newPer-(log().intro||0),waiting().length));
 const plain=c=>c.e.replace(/[{}]/g,'');
 const lit=c=>esc(c.e).replace(/\{([^}]+)\}/g,'<mark>$1</mark>');
 const blank=(c,hint)=>esc(c.e).replace(/\{([^}]+)\}/g,(_,w)=>`<span class="gap">${hint?w.replace(/&#39;/g,'’').split(' ').map(x=>x.replace(/^(’?.).*/,'$1')+'…').join(' '):'&nbsp;'}</span>`);
-const KIND={p:'Phrase',v:'Phrasal verb',i:'Spoken idiom',c:'Everyday life',o:'My card'};
-const FROM=c=>({p:'PHRASE List, rank '+c.r,v:'PHaVE List, rank '+c.r,i:{G:'Grant 2007, British speech',M:'Miller 2019, British speech',R:'Rafatbakhsh and Ahmadi 2020, American speech'}[c.s],c:'Starter card written for this app'})[c.k];
+const KIND={p:'Phrase',v:'Phrasal verb',i:'Spoken idiom',c:'Everyday life',w:'Word',n:'New Zealand word',o:'My card'};
+const kind=c=>KIND[c.k]+(c.t?': '+c.t:'');
+const where=c=>c.k==='n'?'New Zealand. People from other countries may not know this one.':REGION[c.id]||'';
+const region=c=>where(c)?`<p class="tip">${esc(where(c))}</p>`:'';
+const FROM=c=>({p:'PHRASE List, rank '+c.r,v:'PHaVE List, rank '+c.r,i:{G:'Grant 2007, British speech',M:'Miller 2019, British speech',R:'Rafatbakhsh and Ahmadi 2020, American speech'}[c.s],c:'Starter card written for this app',w:c.lv?'Level '+c.lv+(c.lv==='C1'?', Octanove profile':', CEFR-J Wordlist'):'',n:''})[c.k];
 
 /* ---------- voice ---------- */
 const synth=window.speechSynthesis;
@@ -196,10 +200,10 @@ study(){
   if(!it)return V.end();
   const c=find(it.id);if(!c)return next();
   const s=set(),b=boxOf(it.id),speak=s.dir==='speak',head=`<div class="row" style="flex-wrap:nowrap"><button class="link" style="flex:none" data-act="quit">Stop</button><div class="bar" role="progressbar" aria-label="Session progress" aria-valuenow="${Q.i}" aria-valuemax="${Q.items.length}"><i style="width:${Q.i/Q.items.length*100}%"></i></div><button class="link" style="flex:none" data-act="undo" ${Q.undo?'':'disabled'}>Undo</button></div>`;
-  let top=KIND[c.k],body,acts;
+  let top=kind(c),body,acts;
   if(it.t==='new'){
-    top='New: '+top.toLowerCase();
-    body=`<div class="phrase">${esc(c.p)}</div><p class="cue">${esc(c.m)}</p>${c.e?`<p class="sent">${lit(c)}</p>`:''}<p class="tip">Read the sentence aloud twice, then make one about your own day.</p>`;
+    top='New '+top[0].toLowerCase()+top.slice(1);
+    body=`<div class="phrase">${esc(c.p)}</div><p class="cue">${esc(c.m)}</p>${c.e?`<p class="sent">${lit(c)}</p>`:''}${region(c)}<p class="tip">Read the sentence aloud twice, then make one about your own day.</p>`;
     acts=`<button data-act="known">I already use this</button><button class="go" data-act="met">Put it in box 1</button>`;
   }else if(!Q.open){
     body=speak?`<p class="cue">${esc(c.m)}</p>${/\{/.test(c.e)?`<p class="sent">${blank(c,Q.hint)}</p>`:''}`
@@ -207,7 +211,7 @@ study(){
     if(speak&&/\{/.test(c.e)&&!Q.hint)body+=`<div class="row"><button class="line" style="flex:none" data-act="hint">First letters</button></div>`;
     acts=`<button class="go" data-act="show">${speak?'Say it, then turn the card':'Turn the card'}</button>`;
   }else{
-    body=`<div class="phrase">${esc(c.p)}</div><p class="cue">${esc(c.m)}</p>${c.e?`<p class="sent">${lit(c)}</p>`:''}`;
+    body=`<div class="phrase">${esc(c.p)}</div><p class="cue">${esc(c.m)}</p>${c.e?`<p class="sent">${lit(c)}</p>`:''}${region(c)}`;
     const to=it.again?'Tomorrow again':b>=5?'Learned':'To box '+(b+1);
     acts=`<button data-act="no">Not yet<br><small>${it.again?'Try once more':'Back to box 1'}</small></button><button class="go" data-act="yes">I knew it<br><small>${to}</small></button>`;
   }
@@ -224,10 +228,10 @@ end(){
   main.scrollTop=0;
 },
 cards(){
-  main.innerHTML=`<h1>All cards</h1><div class="tools"><input id="q" type="search" placeholder="Search phrases or meanings" aria-label="Search" value="${esc(F.q)}">
-  <select id="fk" aria-label="Kind"><option value="">All kinds</option><option value="c">Everyday life</option><option value="i">Spoken idioms</option><option value="p">Phrases</option><option value="v">Phrasal verbs</option><option value="o">My cards</option></select>
+  main.innerHTML=`<h1>All cards</h1><div class="tools"><input id="q" type="search" placeholder="Search words or meanings" aria-label="Search" value="${esc(F.q)}">
+  <select id="fk" aria-label="Kind"><option value="">All kinds</option><option value="w">Everyday words</option><option value="n">New Zealand words</option><option value="c">Everyday life</option><option value="i">Spoken idioms</option><option value="p">Phrases</option><option value="v">Phrasal verbs</option><option value="o">My cards</option></select>
   <select id="fb" aria-label="Box"><option value="">Any box</option><option value="0">Waiting</option>${[1,2,3,4,5].map(b=>`<option value="${b}">Box ${b}</option>`).join('')}<option value="6">Learned</option><option value="s">Easier, skipped</option></select></div>
-  <details class="add" id="add" ${F.edit||F.d.p?'open':''}><summary>${F.edit?'Edit my card':'Add a phrase I heard'}</summary><form id="form"><label>Phrase<input id="np" maxlength="80" required value="${esc(F.d.p)}"></label><label>What it means<input id="nm" maxlength="200" required value="${esc(F.d.m)}"></label><label>A sentence that uses it<textarea id="ne" rows="2" maxlength="300">${esc(F.d.e)}</textarea></label><button class="go">${F.edit?'Save changes':'Add card'}</button></form></details>
+  <details class="add" id="add" ${F.edit||F.d.p?'open':''}><summary>${F.edit?'Edit my card':'Add something I heard'}</summary><form id="form"><label>Word or phrase<input id="np" maxlength="80" required value="${esc(F.d.p)}"></label><label>What it means<input id="nm" maxlength="200" required value="${esc(F.d.m)}"></label><label>A sentence that uses it<textarea id="ne" rows="2" maxlength="300">${esc(F.d.e)}</textarea></label><button class="go">${F.edit?'Save changes':'Add card'}</button></form></details>
   <p class="note" id="cnt" style="margin:16px 0 8px"></p><div class="list" id="list"></div>`;
   $('fk').value=F.k;$('fb').value=F.b;list();
 },
@@ -236,6 +240,9 @@ how(){
   <section><h2>The five boxes</h2><p>This is Sebastian Leitner’s card box from 1972. A card you know moves one box to the right and rests longer. A card you miss goes back to box 1, so your time goes to what you find hard.</p>
   <div class="steps">${[1,2,3,4,5].map(b=>`<div><span>Box ${b}</span><i style="width:${22+b*b*3.1}%">${b===1?'Next day':'After '+EVERY[b]}</i></div>`).join('')}</div></section>
   <section><h2>Where the cards come from</h2><div class="src" style="margin-top:12px">
+  <div><h3>${DECK.w.length} everyday words</h3><p>Words for home, food, feelings, health and getting around. Most levels come from the <a href="https://github.com/openlanguageprofiles/olp-en-cefrj">CEFR-J Wordlist 1.5</a>, compiled by Yukio Tono, Tokyo University of Foreign Studies. C1 levels come from the Octanove Vocabulary Profile. Words with no level are on neither list. Each word was also checked for how often people use it, with <a href="https://github.com/rspeer/wordfreq">wordfreq</a>.</p></div>
+  <div><h3>${DECK.n.length} New Zealand words</h3><p>Claude chose these. They are common here, but people from other countries may not know them.</p></div>
+  <div><h3>Will people understand me?</h3><p>Cards with no note are general English and should be understood in New Zealand and other English-speaking countries. ${Object.keys(REGION).length} cards have a note because they are less common in some countries, mainly the US. Claude wrote these notes; they do not come from the lists.</p></div>
   <div><h3>${DECK.c.length} starter cards</h3><p>Useful phrases for everyday life in New Zealand, written for this app. These come first.</p></div>
   <div><h3>${DECK.i.length} idioms counted in real speech</h3><p>Three studies searched recordings of people talking: <a href="https://openrepository.aut.ac.nz/server/api/core/bitstreams/a34a3613-1b24-47c8-b0d1-61fbfabad8ec/content">Grant (2007)</a>, from AUT in Auckland, <a href="https://www.eapfoundation.com/vocab/academic/other/idioms/">Miller (2019), listed by EAPFoundation.com</a>, and <a href="https://journals.ui.ac.ir/article_24238.html">Rafatbakhsh and Ahmadi (2020)</a>.</p></div>
   <div><h3>${DECK.p.filter(c=>!c.easy).length} phrases from the PHRASE List</h3><p>Martinez and Schmitt (2012) counted the 505 most common English phrases that are hard to understand word by word, using the British National Corpus. <a href="https://norbertschmitt.co.uk/vocabulary-resources">See the list</a></p></div>
@@ -251,7 +258,7 @@ set(){
   const s=set(),o=(v,l,k)=>`<option value="${v}" ${String(s[k])===String(v)?'selected':''}>${l}</option>`;
   main.innerHTML=`<h1>Settings</h1><div class="set">
   <label>New cards each day<select id="s-newPer">${[3,5,8,12,20].map(n=>o(n,n,'newPer')).join('')}</select></label>
-  <label>Which cards<select id="s-deck">${o('mix','A mix of everything','deck')}${o('i','Spoken idioms only','deck')}${o('p','Phrases only','deck')}${o('v','Phrasal verbs only','deck')}</select></label>
+  <label>Which cards<select id="s-deck">${o('mix','A mix of everything','deck')}${o('words','Words only','deck')}${o('phr','Phrases only, all kinds','deck')}${o('i','Spoken idioms only','deck')}${o('p','PHRASE List only','deck')}${o('v','Phrasal verbs only','deck')}</select></label>
   <label>Level<select id="s-lvl">${o('up','Upper intermediate and above','lvl')}${o('all','Include the easier cards too','lvl')}</select></label>
   <label>How to practise<select id="s-dir">${o('speak','See the meaning, say the phrase','dir')}${o('read','See the phrase, remember the meaning','dir')}</select></label>
   ${canSay()?`<label>Voice speed<select id="s-rate">${o('0.7','Slow','rate')}${o('0.85','A little slower','rate')}${o('1','Normal','rate')}</select></label>
@@ -259,13 +266,13 @@ set(){
   <h2>Backup</h2><p class="note" style="margin:6px 0 12px">Your progress is saved on this phone only. Copy a backup now and then and keep it in your notes.</p>
   <div class="row"><button data-act="backup">Copy backup</button><button data-act="restoreOpen">Restore</button></div>
   <div id="rest" hidden style="margin-top:12px"><label>Paste your backup here<textarea id="bk" rows="3"></textarea></label><p id="bkmsg" class="note" role="status" style="margin:8px 0"></p><button class="go" data-act="restore">Restore this backup</button></div>
-  <p style="margin-top:20px"><button data-act="reset">Empty all boxes and start again</button></p>`;
+  <p style="margin-top:20px"><button data-act="reset">Empty all boxes and start again</button></p><p class="note" style="margin-top:14px">Version 2</p>`;
 }};
 const F={q:'',k:'',b:'',edit:null,d:{p:'',m:'',e:''}};
 function list(){
   const q=F.q.trim().toLowerCase(),r=all().filter(c=>(!F.k||c.k===F.k)&&(F.b===''||(F.b==='s'?skip(c):boxOf(c.id)===+F.b&&!skip(c)))&&(!q||(c.p+' '+c.m).toLowerCase().includes(q)));
   $('cnt').textContent=r.length+(r.length===1?' card':' cards');
-  $('list').innerHTML=r.map(c=>{const b=boxOf(c.id);return `<details><summary>${esc(c.p)}<small>${b===6?'Learned':b?'Box '+b:skip(c)?'Skipped':'Waiting'}</small></summary><div class="body"><p>${esc(c.m)}</p>${c.e?`<p>${lit(c)}</p>`:''}${FROM(c)?`<p style="color:var(--mute);font-size:14px">${FROM(c)}</p>`:''}<div class="row">${sayBtn(c)}${b===1?'':`<button class="line" data-act="to1" data-id="${esc(c.id)}">Move to box 1</button>`}${b===6?'':`<button class="line" data-act="to6" data-id="${esc(c.id)}">I know this</button>`}${c.k==='o'?`<button class="line" data-act="edit" data-id="${esc(c.id)}">Edit</button><button class="line" data-act="del" data-id="${esc(c.id)}">Delete</button>`:''}</div></div></details>`}).join('')||'<p style="padding:18px">No cards here yet.</p>';
+  $('list').innerHTML=r.map(c=>{const b=boxOf(c.id);return `<details><summary>${esc(c.p)}<small>${b===6?'Learned':b?'Box '+b:skip(c)?'Skipped':'Waiting'}</small></summary><div class="body"><p>${esc(c.m)}</p>${c.e?`<p>${lit(c)}</p>`:''}${region(c)}${FROM(c)?`<p style="color:var(--mute);font-size:14px">${FROM(c)}</p>`:''}<div class="row">${sayBtn(c)}${b===1?'':`<button class="line" data-act="to1" data-id="${esc(c.id)}">Move to box 1</button>`}${b===6?'':`<button class="line" data-act="to6" data-id="${esc(c.id)}">I know this</button>`}${c.k==='o'?`<button class="line" data-act="edit" data-id="${esc(c.id)}">Edit</button><button class="line" data-act="del" data-id="${esc(c.id)}">Delete</button>`:''}</div></div></details>`}).join('')||'<p style="padding:18px">No cards here yet.</p>';
 }
 function render(){
   if(!ready)return;
@@ -308,7 +315,8 @@ document.addEventListener('keydown',e=>{
 ready=true;render();
 navigator.storage?.persist?.().catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home'&&!typing())render()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&view!=='study'&&!typing())location.reload()})}
 }
 </script>
 </body>
