@@ -24,11 +24,12 @@ h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.08;font-weight:700}h2{font-s
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:10px 18px;font-weight:500;background:var(--deep);color:var(--on)}
 button.go{background:var(--coral);color:var(--ink);font-weight:700}
-button.line{background:none;box-shadow:inset 0 0 0 2px var(--rule);color:var(--ink)}
+a.btn{display:grid;place-content:center;text-align:center;text-decoration:none;border-radius:10px;min-height:48px;padding:10px 18px;font-weight:500}
+button.line,a.btn{background:none;box-shadow:inset 0 0 0 2px var(--rule);color:var(--ink)}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 main{overflow-y:auto;overscroll-behavior:contain;padding:14px max(16px,calc(50vw - 360px)) 28px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>button{flex:1 1 auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row>button,.row>a{flex:1 1 auto}
 .card{background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--deep);padding:0 20px 20px}
 .card .top{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;margin:0 -20px 18px;padding:4px 20px;border-bottom:3px solid var(--coral);color:var(--mute);font-size:14px}
 mark{background:none;color:var(--coral-d);font-weight:700}
@@ -81,7 +82,7 @@ label{display:block;font-weight:500;font-size:15px}label>input,label>select,labe
 .list details{border-bottom:1px solid var(--rule)}.list details:last-child{border:0}
 summary{cursor:pointer;min-height:50px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:500;list-style:none}
 summary::-webkit-details-marker{display:none}.list summary small{color:var(--mute);font-weight:400;font-size:14px;flex:none}
-.body{padding:0 16px 16px}.body p+p{margin-top:6px}.body .row{margin-top:12px}.body button{font-size:15px;padding:8px 12px;min-height:44px}
+.body{padding:0 16px 16px}.body p+p{margin-top:6px}.body .row{margin-top:12px}.body button,.body a.btn{font-size:15px;padding:8px 12px;min-height:44px}
 form,.set{display:grid;gap:14px}.add{background:var(--deep);border-radius:12px}.add form{padding:4px 16px 18px}
 .set{background:var(--card);color:var(--ink);border-radius:12px;padding:20px;margin:16px 0}
 .check{display:flex;gap:12px;align-items:center;min-height:44px}.check input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--coral-d);flex:none}
@@ -100,7 +101,7 @@ const $=i=>document.getElementById(i), main=$('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const GAP=[0,1,2,4,8,16], EVERY=['','Daily','2 days','4 days','8 days','16 days'];
 const day=(n=0,from=new Date())=>{const d=new Date(from);d.setHours(12);d.setDate(d.getDate()+n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
-const DEF={newPer:8,deck:'mix',lvl:'up',dir:'speak',rate:'1',auto:false};
+const DEF={newPer:8,deck:'mix',lvl:'up',dir:'speak',rate:'1',auto:false,acc:''};
 const KEY='phrase-box-v1';
 
 /* ---------- saved data: kept on this phone ---------- */
@@ -152,7 +153,18 @@ function say(text){
 }
 const sayBtn=(c,label='Hear it')=>canSay()&&c.e?`<button class="line" data-act="say" data-id="${esc(c.id)}">${label}</button>`:'';
 
+/* ---------- real clips: opens YouGlish (YouTube clips where people say the phrase) ---------- */
+function clipText(c){
+  const e=c.e||'',a=e.indexOf('{'),b=e.lastIndexOf('}'),base=c.p.replace(/\(.*?\)/g,'').trim(),used=a<0?'':e.slice(a,b+1).replace(/[{}]/g,'');
+  const n=s=>s.split(/\s+/).length,t=c.k==='w'||c.k==='n'||!used||/^['’]/.test(used)||n(used)>n(base)+1?base:used;
+  return t.toLowerCase().replace(/’/g,"'").replace(/[.,!?"]/g,'').replace(/\s+/g,' ').trim();
+}
+const clipUrl=c=>{const acc=c.k==='n'?'nz':set().acc;return 'https://youglish.com/pronounce/'+encodeURIComponent(clipText(c))+'/english'+(acc?'/'+acc:'')};
+const clipBtn=c=>navigator.onLine===false?'':`<a class="btn" href="${esc(clipUrl(c))}" target="_blank" rel="noopener">Watch real clips</a>`;
+
 /* ---------- study session ---------- */
+const SKEY='phrase-box-session';
+const hold=()=>{try{Q&&Q.items[Q.i]?localStorage.setItem(SKEY,JSON.stringify({day:day(),q:{...Q,undo:null}})):localStorage.removeItem(SKEY)}catch{}};
 let view='home', Q=null;
 function start(extra){
   const due=dueNow().map(c=>({c,x:Math.random()})).sort((a,b)=>a.x-b.x).map(o=>({id:o.c.id,t:'test'}));
@@ -215,7 +227,7 @@ study(){
     const to=it.again?'Tomorrow again':b>=5?'Learned':'To box '+(b+1);
     acts=`<button data-act="no">Not yet<br><small>${it.again?'Try once more':'Back to box 1'}</small></button><button class="go" data-act="yes">I knew it<br><small>${to}</small></button>`;
   }
-  if(it.t==='new'||Q.open)body+=canSay()&&c.e?`<div class="row">${sayBtn(c,'Hear the sentence')}</div>`:'';
+  if(it.t==='new'||Q.open){const r=sayBtn(c,'Hear the sentence')+clipBtn(c);if(r)body+=`<div class="row">${r}</div>`}
   main.innerHTML=`<div class="study">${head}<section class="card" aria-live="polite"><div class="top"><span>${top}</span><span>${it.t==='new'?'':'Box '+b}</span></div>${body}</section><div class="row">${acts}</div></div>`;
   main.scrollTop=0;
   if(Q.open&&s.auto&&!Q.said){Q.said=1;say(plain(c))}
@@ -242,6 +254,7 @@ how(){
   <section><h2>Where the cards come from</h2><div class="src" style="margin-top:12px">
   <div><h3>${DECK.w.length} everyday words</h3><p>Words for home, food, feelings, health and getting around. Most levels come from the <a href="https://github.com/openlanguageprofiles/olp-en-cefrj">CEFR-J Wordlist 1.5</a>, compiled by Yukio Tono, Tokyo University of Foreign Studies. C1 levels come from the Octanove Vocabulary Profile. Words with no level are on neither list. Each word was also checked for how often people use it, with <a href="https://github.com/rspeer/wordfreq">wordfreq</a>.</p></div>
   <div><h3>${DECK.n.length} New Zealand words</h3><p>Claude chose these. They are common here, but people from other countries may not know them.</p></div>
+  <div><h3>Real video clips</h3><p>“Watch real clips” opens <a href="https://youglish.com">YouGlish</a>, a separate website that finds YouTube videos where someone says the phrase. It needs internet, shows ads, and allows a limited number of free searches each day.</p></div>
   <div><h3>Will people understand me?</h3><p>Cards with no note are general English and should be understood in New Zealand and other English-speaking countries. ${Object.keys(REGION).length} cards have a note because they are less common in some countries, mainly the US. Claude wrote these notes; they do not come from the lists.</p></div>
   <div><h3>${DECK.c.length} starter cards</h3><p>Useful phrases for everyday life in New Zealand, written for this app. These come first.</p></div>
   <div><h3>${DECK.i.length} idioms counted in real speech</h3><p>Three studies searched recordings of people talking: <a href="https://openrepository.aut.ac.nz/server/api/core/bitstreams/a34a3613-1b24-47c8-b0d1-61fbfabad8ec/content">Grant (2007)</a>, from AUT in Auckland, <a href="https://www.eapfoundation.com/vocab/academic/other/idioms/">Miller (2019), listed by EAPFoundation.com</a>, and <a href="https://journals.ui.ac.ir/article_24238.html">Rafatbakhsh and Ahmadi (2020)</a>.</p></div>
@@ -261,30 +274,32 @@ set(){
   <label>Which cards<select id="s-deck">${o('mix','A mix of everything','deck')}${o('words','Words only','deck')}${o('phr','Phrases only, all kinds','deck')}${o('i','Spoken idioms only','deck')}${o('p','PHRASE List only','deck')}${o('v','Phrasal verbs only','deck')}</select></label>
   <label>Level<select id="s-lvl">${o('up','Upper intermediate and above','lvl')}${o('all','Include the easier cards too','lvl')}</select></label>
   <label>How to practise<select id="s-dir">${o('speak','See the meaning, say the phrase','dir')}${o('read','See the phrase, remember the meaning','dir')}</select></label>
+  <label>Accent in video clips<select id="s-acc">${o('','Any accent (most clips)','acc')}${o('nz','New Zealand (few clips)','acc')}${o('uk','British','acc')}${o('aus','Australian','acc')}${o('us','American','acc')}</select></label>
   ${canSay()?`<label>Voice speed<select id="s-rate">${o('0.7','Slow','rate')}${o('0.85','A little slower','rate')}${o('1','Normal','rate')}</select></label>
   <label class="check"><input type="checkbox" id="s-auto" ${s.auto?'checked':''}>Read the sentence aloud when I turn a card</label>`:''}</div>
   <h2>Backup</h2><p class="note" style="margin:6px 0 12px">Your progress is saved on this phone only. Copy a backup now and then and keep it in your notes.</p>
   <div class="row"><button data-act="backup">Copy backup</button><button data-act="restoreOpen">Restore</button></div>
   <div id="rest" hidden style="margin-top:12px"><label>Paste your backup here<textarea id="bk" rows="3"></textarea></label><p id="bkmsg" class="note" role="status" style="margin:8px 0"></p><button class="go" data-act="restore">Restore this backup</button></div>
-  <p style="margin-top:20px"><button data-act="reset">Empty all boxes and start again</button></p><p class="note" style="margin-top:14px">Version 2</p>`;
+  <p style="margin-top:20px"><button data-act="reset">Empty all boxes and start again</button></p><p class="note" style="margin-top:14px">Version 3</p>`;
 }};
 const F={q:'',k:'',b:'',edit:null,d:{p:'',m:'',e:''}};
 function list(){
   const q=F.q.trim().toLowerCase(),r=all().filter(c=>(!F.k||c.k===F.k)&&(F.b===''||(F.b==='s'?skip(c):boxOf(c.id)===+F.b&&!skip(c)))&&(!q||(c.p+' '+c.m).toLowerCase().includes(q)));
   $('cnt').textContent=r.length+(r.length===1?' card':' cards');
-  $('list').innerHTML=r.map(c=>{const b=boxOf(c.id);return `<details><summary>${esc(c.p)}<small>${b===6?'Learned':b?'Box '+b:skip(c)?'Skipped':'Waiting'}</small></summary><div class="body"><p>${esc(c.m)}</p>${c.e?`<p>${lit(c)}</p>`:''}${region(c)}${FROM(c)?`<p style="color:var(--mute);font-size:14px">${FROM(c)}</p>`:''}<div class="row">${sayBtn(c)}${b===1?'':`<button class="line" data-act="to1" data-id="${esc(c.id)}">Move to box 1</button>`}${b===6?'':`<button class="line" data-act="to6" data-id="${esc(c.id)}">I know this</button>`}${c.k==='o'?`<button class="line" data-act="edit" data-id="${esc(c.id)}">Edit</button><button class="line" data-act="del" data-id="${esc(c.id)}">Delete</button>`:''}</div></div></details>`}).join('')||'<p style="padding:18px">No cards here yet.</p>';
+  $('list').innerHTML=r.map(c=>{const b=boxOf(c.id);return `<details><summary>${esc(c.p)}<small>${b===6?'Learned':b?'Box '+b:skip(c)?'Skipped':'Waiting'}</small></summary><div class="body"><p>${esc(c.m)}</p>${c.e?`<p>${lit(c)}</p>`:''}${region(c)}${FROM(c)?`<p style="color:var(--mute);font-size:14px">${FROM(c)}</p>`:''}<div class="row">${sayBtn(c)}${clipBtn(c)}${b===1?'':`<button class="line" data-act="to1" data-id="${esc(c.id)}">Move to box 1</button>`}${b===6?'':`<button class="line" data-act="to6" data-id="${esc(c.id)}">I know this</button>`}${c.k==='o'?`<button class="line" data-act="edit" data-id="${esc(c.id)}">Edit</button><button class="line" data-act="del" data-id="${esc(c.id)}">Delete</button>`:''}</div></div></details>`}).join('')||'<p style="padding:18px">No cards here yet.</p>';
 }
 function render(){
   if(!ready)return;
   document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===(view==='study'?'home':view);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   V[view]();
+  if(view==='study')hold();
 }
 
 /* ---------- events ---------- */
 const sure=b=>{if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Tap again to confirm';return false};
 const A={
   start:()=>start(),more:()=>start(4),show(){Q.open=true;Q.said=0;render()},hint(){Q.hint=true;render()},yes:()=>answer(true),no:()=>answer(false),met:()=>met(false),known:()=>met(true),undo,
-  quit(){view='home';Q=null;render();main.scrollTop=0},
+  quit(){view='home';Q=null;hold();render();main.scrollTop=0},
   say:b=>{const c=find(b.dataset.id);c&&say(plain(c))},
   slot(b){F.b=b.dataset.b;F.q='';F.k='';view='cards';render();main.scrollTop=0},
   to1(b){save('c-'+b.dataset.id,{b:1,due:day(),n:0,miss:0});list()},
@@ -294,11 +309,11 @@ const A={
   async backup(b){const t=JSON.stringify({phraseBox:1,docs});try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{$('rest').hidden=false;$('bk').value=t;$('bk').select();$('bkmsg').textContent='Copy this text and keep it safe.'}},
   restoreOpen(){$('rest').hidden=false;$('bk').focus()},
   restore(){try{const d=JSON.parse($('bk').value);if(d.phraseBox!==1||typeof d.docs!=='object'||!d.docs)throw 0;
-    const o={};for(const [k,v] of Object.entries(d.docs))if(/^([cdo]-[\w-]+|settings)$/.test(k)&&v&&typeof v==='object')o[k]=v;docs=o;keep();view='home';render()}catch{$('bkmsg').textContent='That does not look like a backup. Copy the whole text and try again.'}},
-  reset(b){if(sure(b)){for(const id of Object.keys(docs))if(/^[cd]-/.test(id))save(id,null);b.textContent='All boxes are empty';b.disabled=true}}
+    Q=null;hold();const o={};for(const [k,v] of Object.entries(d.docs))if(/^([cdo]-[\w-]+|settings)$/.test(k)&&v&&typeof v==='object')o[k]=v;docs=o;keep();view='home';render()}catch{$('bkmsg').textContent='That does not look like a backup. Copy the whole text and try again.'}},
+  reset(b){if(sure(b)){Q=null;hold();for(const id of Object.keys(docs))if(/^[cd]-/.test(id))save(id,null);b.textContent='All boxes are empty';b.disabled=true}}
 };
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]');if(g&&ready){view=g.dataset.go;Q=null;render();main.scrollTop=0;return}
+  const g=e.target.closest('[data-go]');if(g&&ready){view=g.dataset.go;Q=null;hold();render();main.scrollTop=0;return}
   const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act](b);
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){F.q=t.value;list()}else if(t.id==='np')F.d.p=t.value;else if(t.id==='nm')F.d.m=t.value;else if(t.id==='ne')F.d.e=t.value});
@@ -312,7 +327,9 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '||e.key==='Enter'){e.preventDefault();t==='new'?A.met():Q.open?0:A.show()}
   else if(Q.open&&e.key==='1')A.no();else if(Q.open&&e.key==='2')A.yes();
 });
-ready=true;render();
+ready=true;
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.day===day()&&s.q?.items?.[s.q.i]&&find(s.q.items[s.q.i].id)){Q=s.q;view='study'}}catch{}
+render();
 navigator.storage?.persist?.().catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home'&&!typing())render()});
 if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
